@@ -1,0 +1,6 @@
+{
+  "name": "Kiryana POS Backend",
+  "description": "Secure, role-based TypeScript & PostgreSQL backend API for a single kiryana/general store Point of Sale system covering inventory batches, FIFO checkout, customer & supplier khata ledgers, expenses, daily cash register, and financial reporting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

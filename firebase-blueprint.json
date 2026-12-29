@@ -1,0 +1,317 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Explicit admin allowlist entry granting full POS administrative access.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "grantedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    },
+    "StaffUser": {
+      "title": "StaffUser",
+      "description": "POS application login/profile account mapped from app_users (002_app_users.sql).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 50, "pattern": "^[a-zA-Z0-9_.\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "role": { "type": "string", "enum": ["ADMIN", "CASHIER"] },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "fullName", "email", "role", "isActive", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Retail product catalog entry mapped from products table.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "barcode": { "type": "string", "maxLength": 50 },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "categoryName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "unitOfMeasure": { "type": "string", "enum": ["unit", "kg", "liter", "gram", "ml"] },
+        "minStockThreshold": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "productName", "categoryName", "unitOfMeasure", "minStockThreshold", "isActive", "createdAt", "updatedAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Wholesale supplier account (ADMIN only). Mapped from suppliers table.",
+      "type": "object",
+      "properties": {
+        "supplierId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "contactPerson": { "type": "string", "maxLength": 100 },
+        "phoneNumber": { "type": "string", "minLength": 5, "maxLength": 20, "pattern": "^[0-9+\\-()\\s]+$" },
+        "address": { "type": "string", "maxLength": 500 },
+        "currentPayable": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["supplierId", "companyName", "phoneNumber", "currentPayable", "isActive", "createdAt", "updatedAt"]
+    },
+    "PurchaseInvoice": {
+      "title": "PurchaseInvoice",
+      "description": "Supplier purchase invoice (ADMIN only). Enforces per-supplier uniqueness and payment reconciliation.",
+      "type": "object",
+      "properties": {
+        "invoiceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "supplierId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "invoiceNumber": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "totalInvoiceAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["CREDIT", "PARTIAL", "PAID"] },
+        "purchaseDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdByUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["invoiceId", "supplierId", "invoiceNumber", "totalInvoiceAmount", "paidAmount", "paymentStatus", "purchaseDate", "createdByUserId", "createdAt"]
+    },
+    "ProductBatch": {
+      "title": "ProductBatch",
+      "description": "Retail batch inventory without wholesale cost (mirrors cashier column-level grant).",
+      "type": "object",
+      "properties": {
+        "batchId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "invoiceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "batchNumber": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "sellingPrice": { "type": "number" },
+        "initialQuantity": { "type": "number" },
+        "currentQuantity": { "type": "number" },
+        "manufactureDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "expiryDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["batchId", "invoiceId", "productId", "batchNumber", "sellingPrice", "initialQuantity", "currentQuantity", "isActive", "createdAt", "updatedAt"]
+    },
+    "ProductBatchCost": {
+      "title": "ProductBatchCost",
+      "description": "Isolated wholesale purchase cost per batch (ADMIN only).",
+      "type": "object",
+      "properties": {
+        "batchId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "invoiceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "purchasePrice": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["batchId", "invoiceId", "productId", "purchasePrice", "createdAt", "updatedAt"]
+    },
+    "SupplierKhataLedger": {
+      "title": "SupplierKhataLedger",
+      "description": "Append-only supplier credit ledger (ADMIN only).",
+      "type": "object",
+      "properties": {
+        "ledgerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "supplierId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "txnType": { "type": "string", "enum": ["STOCK_PURCHASE_CREDIT", "CASH_PAYMENT", "PURCHASE_RETURN", "OPENING_BALANCE"] },
+        "amount": { "type": "number" },
+        "runningBalance": { "type": "number" },
+        "invoiceRefNumber": { "type": "string", "maxLength": 100 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdByUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ledgerId", "supplierId", "txnType", "amount", "runningBalance", "createdByUserId", "createdAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer profile with credit limit and server-maintained khata balance.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "phoneNumber": { "type": "string", "minLength": 5, "maxLength": 20, "pattern": "^[0-9+\\-()\\s]+$" },
+        "address": { "type": "string", "maxLength": 500 },
+        "maxCreditLimit": { "type": "number" },
+        "currentBalance": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "fullName", "phoneNumber", "maxCreditLimit", "currentBalance", "isActive", "createdAt", "updatedAt"]
+    },
+    "SalesTransaction": {
+      "title": "SalesTransaction",
+      "description": "POS sale header with payment split validation.",
+      "type": "object",
+      "properties": {
+        "transactionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "invoiceNumber": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "cashierUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "subtotalAmount": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "netAmount": { "type": "number" },
+        "cashPaid": { "type": "number" },
+        "khataAmount": { "type": "number" },
+        "paymentMode": { "type": "string", "enum": ["CASH", "KHATA", "SPLIT"] },
+        "saleDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "status": { "type": "string", "enum": ["COMPLETED", "VOIDED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["transactionId", "invoiceNumber", "cashierUserId", "subtotalAmount", "discountAmount", "netAmount", "cashPaid", "khataAmount", "paymentMode", "saleDate", "status", "createdAt"]
+    },
+    "SaleItem": {
+      "title": "SaleItem",
+      "description": "Retail line item inside a sale transaction without wholesale cost.",
+      "type": "object",
+      "properties": {
+        "saleItemId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "transactionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "batchId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "quantitySold": { "type": "number" },
+        "unitSellingPrice": { "type": "number" },
+        "totalPrice": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["saleItemId", "transactionId", "productId", "batchId", "productName", "quantitySold", "unitSellingPrice", "totalPrice", "createdAt"]
+    },
+    "SaleItemCost": {
+      "title": "SaleItemCost",
+      "description": "Wholesale cost snapshot for a sale item (ADMIN only).",
+      "type": "object",
+      "properties": {
+        "saleItemId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "transactionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "batchId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "unitPurchasePrice": { "type": "number" },
+        "quantitySold": { "type": "number" },
+        "saleDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["saleItemId", "transactionId", "batchId", "productId", "unitPurchasePrice", "quantitySold", "saleDate", "createdAt"]
+    },
+    "CustomerKhataLedger": {
+      "title": "CustomerKhataLedger",
+      "description": "Append-only customer credit ledger.",
+      "type": "object",
+      "properties": {
+        "ledgerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "txnType": { "type": "string", "enum": ["SALE_CREDIT", "CASH_PAYMENT", "SALE_RETURN", "OPENING_BALANCE"] },
+        "amount": { "type": "number" },
+        "runningBalance": { "type": "number" },
+        "saleInvoiceId": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdByUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ledgerId", "customerId", "txnType", "amount", "runningBalance", "createdByUserId", "createdAt"]
+    },
+    "DailyShopExpense": {
+      "title": "DailyShopExpense",
+      "description": "Shop operating expense blocked when day register is CLOSED (ADMIN only).",
+      "type": "object",
+      "properties": {
+        "expenseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "expenseCategory": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "amount": { "type": "number" },
+        "paymentMode": { "type": "string", "enum": ["CASH", "BANK", "OTHER"] },
+        "description": { "type": "string", "maxLength": 1000 },
+        "expenseDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "createdByUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["expenseId", "expenseCategory", "amount", "paymentMode", "expenseDate", "createdByUserId", "createdAt", "updatedAt"]
+    },
+    "DailyCashRegister": {
+      "title": "DailyCashRegister",
+      "description": "Immutable-once-closed daily cash register summary (ADMIN only).",
+      "type": "object",
+      "properties": {
+        "registerDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "openingBalance": { "type": "number" },
+        "totalCashSales": { "type": "number" },
+        "totalCustomerRecovery": { "type": "number" },
+        "totalSupplierPayments": { "type": "number" },
+        "totalExpenses": { "type": "number" },
+        "pettyCashIn": { "type": "number" },
+        "pettyCashOut": { "type": "number" },
+        "expectedClosingBalance": { "type": "number" },
+        "actualCashCounted": { "type": "number" },
+        "shortageOverageAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["OPEN", "CLOSED"] },
+        "openedAt": { "type": "string", "format": "date-time" },
+        "closedAt": { "type": "string", "format": "date-time" },
+        "openedByUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "closedByUserId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["registerDate", "openingBalance", "totalCashSales", "totalCustomerRecovery", "totalSupplierPayments", "totalExpenses", "pettyCashIn", "pettyCashOut", "expectedClosingBalance", "status", "openedAt", "openedByUserId"]
+    },
+    "StockAdjustment": {
+      "title": "StockAdjustment",
+      "description": "Append-only stock correction audit record (ADMIN only).",
+      "type": "object",
+      "properties": {
+        "adjustmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "batchId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adjustmentType": { "type": "string", "enum": ["DAMAGE", "EXPIRED", "SHRINKAGE", "COUNT_INCREASE", "COUNT_DECREASE", "PURCHASE_RETURN"] },
+        "quantityChange": { "type": "number" },
+        "quantityBefore": { "type": "number" },
+        "quantityAfter": { "type": "number" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "supplierLedgerId": { "type": "string", "maxLength": 128 },
+        "createdByUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adjustmentId", "batchId", "productId", "adjustmentType", "quantityChange", "quantityBefore", "quantityAfter", "reason", "createdByUserId", "createdAt"]
+    },
+    "UniqueKeyLock": {
+      "title": "UniqueKeyLock",
+      "description": "Deterministic uniqueness lock document mirroring SQL UNIQUE constraints.",
+      "type": "object",
+      "properties": {
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": { "schema": { "$ref": "#/entities/AdminUser" }, "description": "Explicit admin role allowlist." },
+    "/staff/{uid}": { "schema": { "$ref": "#/entities/StaffUser" }, "description": "POS staff accounts and roles." },
+    "/products/{productId}": { "schema": { "$ref": "#/entities/Product" }, "description": "Retail product catalog." },
+    "/product_barcodes/{barcode}": { "schema": { "$ref": "#/entities/UniqueKeyLock" }, "description": "Unique barcode index lock." },
+    "/suppliers/{supplierId}": { "schema": { "$ref": "#/entities/Supplier" }, "description": "Wholesale suppliers (admin only)." },
+    "/supplier_phones/{phoneKey}": { "schema": { "$ref": "#/entities/UniqueKeyLock" }, "description": "Unique supplier phone lock (admin only)." },
+    "/purchase_invoices/{invoiceId}": { "schema": { "$ref": "#/entities/PurchaseInvoice" }, "description": "Supplier purchase invoices (admin only)." },
+    "/supplier_invoice_keys/{compositeKey}": { "schema": { "$ref": "#/entities/UniqueKeyLock" }, "description": "Unique (supplier_id, invoice_number) lock (admin only)." },
+    "/product_batches/{batchId}": { "schema": { "$ref": "#/entities/ProductBatch" }, "description": "Retail batch stock levels (no wholesale cost)." },
+    "/product_batches_cost/{batchId}": { "schema": { "$ref": "#/entities/ProductBatchCost" }, "description": "Isolated wholesale purchase cost (admin only)." },
+    "/supplier_khata_ledger/{ledgerId}": { "schema": { "$ref": "#/entities/SupplierKhataLedger" }, "description": "Append-only supplier ledger (admin only)." },
+    "/customers/{customerId}": { "schema": { "$ref": "#/entities/Customer" }, "description": "Customer profiles and credit balances." },
+    "/customer_phones/{phoneKey}": { "schema": { "$ref": "#/entities/UniqueKeyLock" }, "description": "Unique customer phone lock." },
+    "/sales_transactions/{transactionId}": { "schema": { "$ref": "#/entities/SalesTransaction" }, "description": "Sales transaction headers." },
+    "/sales_transactions/{transactionId}/items/{saleItemId}": { "schema": { "$ref": "#/entities/SaleItem" }, "description": "Retail sale line items (no wholesale cost)." },
+    "/sale_invoices/{invoiceNumber}": { "schema": { "$ref": "#/entities/UniqueKeyLock" }, "description": "Unique sale invoice number lock." },
+    "/sale_item_costs/{saleItemId}": { "schema": { "$ref": "#/entities/SaleItemCost" }, "description": "Wholesale cost snapshot per sale item (admin only)." },
+    "/customer_khata_ledger/{ledgerId}": { "schema": { "$ref": "#/entities/CustomerKhataLedger" }, "description": "Append-only customer credit ledger." },
+    "/daily_shop_expenses/{expenseId}": { "schema": { "$ref": "#/entities/DailyShopExpense" }, "description": "Daily shop expenses (admin only)." },
+    "/daily_cash_register/{registerDate}": { "schema": { "$ref": "#/entities/DailyCashRegister" }, "description": "Daily cash register (admin only, immutable when closed)." },
+    "/stock_adjustments/{adjustmentId}": { "schema": { "$ref": "#/entities/StockAdjustment" }, "description": "Append-only stock correction audit log (admin only)." },
+    "/_meta/{docId}": { "schema": { "$ref": "#/entities/UniqueKeyLock" }, "description": "Internal idempotent metadata sentinels (admin only)." }
+  }
+}
