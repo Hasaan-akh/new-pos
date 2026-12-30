@@ -75,7 +75,7 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    const distDir = path.resolve(__dirname, 'dist');
+    const distDir = path.resolve(process.cwd(), 'dist');
     const indexPath = path.resolve(distDir, 'index.html');
     if (fs.existsSync(distDir)) {
       app.use(express.static(distDir, { index: false }));
