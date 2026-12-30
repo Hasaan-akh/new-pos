@@ -62,7 +62,7 @@ export function getPool(role: AppRole): pg.Pool {
       throw new AppError(
         503,
         'DATABASE_NOT_CONFIGURED',
-        'Admin PostgreSQL connection settings (PG_HOST, PG_DATABASE, PG_ADMIN_USER, PG_ADMIN_PASSWORD) are not configured.'
+        'Admin PostgreSQL connection settings (PG_HOST, PG_DATABASE, PG_OWNER_USER, PG_ADMIN_PASSWORD) are not configured.'
       );
     }
     if (!adminPool) {
@@ -141,7 +141,7 @@ export async function pingRolePool(role: AppRole): Promise<{
   if (!env.pg.host) missingVars.push('PG_HOST');
   if (!env.pg.database) missingVars.push('PG_DATABASE');
   if (role === 'ADMIN') {
-    if (!env.pg.adminUser) missingVars.push('PG_ADMIN_USER');
+    if (!env.pg.adminUser) missingVars.push('PG_OWNER_USER');
     if (!env.pg.adminPassword) missingVars.push('PG_ADMIN_PASSWORD');
   } else {
     if (!env.pg.cashierUser) missingVars.push('PG_CASHIER_USER');

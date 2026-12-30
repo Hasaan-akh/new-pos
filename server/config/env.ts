@@ -53,7 +53,6 @@ const rawEnvSchema = z.object({
       return val.toLowerCase() !== 'false' && val !== '0';
     }),
 
-  PG_ADMIN_USER: z.string().trim().optional().default(''),
   PG_OWNER_USER: z.string().trim().optional().default(''),
   PG_ADMIN_PASSWORD: z.string().optional().default(''),
   PG_CASHIER_USER: z.string().trim().optional().default(''),
@@ -88,7 +87,7 @@ export const env = {
     ssl: parsed.PG_SSL,
     sslCa: parsed.PG_SSL_CA.replaceAll('\\n', '\n').trim(),
     sslRejectUnauthorized: parsed.PG_SSL_REJECT_UNAUTHORIZED,
-    adminUser: parsed.PG_OWNER_USER || parsed.PG_ADMIN_USER,
+    adminUser: parsed.PG_OWNER_USER,
     adminPassword: parsed.PG_ADMIN_PASSWORD,
     cashierUser: parsed.PG_CASHIER_USER,
     cashierPassword: parsed.PG_CASHIER_PASSWORD,

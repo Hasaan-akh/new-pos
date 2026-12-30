@@ -27,7 +27,7 @@ A production-grade, role-based REST API built with **Express + TypeScript + Zod 
 
 ## Quick Start
 1. Create an empty PostgreSQL database and run `database/001` through `database/008` in order (see `database/README.md`).
-2. Copy `.env.example` values into your environment / Secrets panel (set `PG_HOST`, `PG_DATABASE`, `PG_ADMIN_USER`, `PG_ADMIN_PASSWORD`, `PG_CASHIER_USER`, `PG_CASHIER_PASSWORD`).
+2. Copy `.env.example` values into your environment / Secrets panel (set `PG_HOST`, `PG_DATABASE`, `PG_OWNER_USER`, `PG_ADMIN_PASSWORD`, `PG_CASHIER_USER`, `PG_CASHIER_PASSWORD`).
 3. Call `GET /api/auth/bootstrap-status` and `POST /api/auth/bootstrap` once to create the first `ADMIN` user.
 4. Inspect the full machine-readable API spec at `GET /api/docs`.
 

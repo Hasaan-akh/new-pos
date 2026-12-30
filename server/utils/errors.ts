@@ -186,7 +186,7 @@ export function mapDatabaseError(err: unknown): AppError {
       return new AppError(
         503,
         'DATABASE_CONFIG_ERROR',
-        'Pooler username is missing the project reference suffix. Set PG_ADMIN_USER to owner_admin.<project-id> and PG_CASHIER_USER to cashier_counter1.<project-id>.',
+        'Pooler username is missing the project reference suffix. Set PG_OWNER_USER to owner_admin.<project-id> and PG_CASHIER_USER to cashier_counter1.<project-id>.',
         { cause: err }
       );
     }
